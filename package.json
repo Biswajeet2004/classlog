@@ -1,0 +1,11 @@
+{
+  "name": "classlog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Voice-first student observation log for school teachers",
+  "scripts": {
+    "start": "npx --yes serve public -l 8080",
+    "test": "node test/run.js"
+  },
+  "license": "MIT"
+}

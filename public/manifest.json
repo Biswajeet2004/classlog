@@ -1,0 +1,10 @@
+{
+  "name": "ClassLog",
+  "short_name": "ClassLog",
+  "description": "Voice-first student observation log for teachers",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#1d3fbf",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d3fbf" />
+  <meta name="description" content="ClassLog: a voice-first student observation log for school teachers." />
+  <title>ClassLog · Voice student log</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">●</span> ClassLog</div>
+    <button id="ctxChip" class="chip" title="Current class and subject">No class set</button>
+    <span id="netBadge" class="net online" title="Connection">Online</span>
+    <button id="settingsBtn" class="icon-btn" aria-label="Roster and settings">⚙</button>
+  </header>
+
+  <main>
+    <!-- RECORD -->
+    <section id="view-record" class="view">
+      <div id="reply" class="reply" aria-live="polite">Tap the mic and say <b>"Class 8B, maths"</b>.</div>
+
+      <div class="mic-wrap">
+        <button id="mic" class="mic idle" aria-label="Start voice logging">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+        <div id="micStatus" class="mic-status">Tap once. Hands-free until you say "done".</div>
+      </div>
+
+      <div id="transcript" class="transcript" aria-live="polite"></div>
+      <div id="card"></div>
+
+      <form id="typeForm" class="type-form" autocomplete="off">
+        <input id="typeInput" type="text" placeholder="No mic? Type a note or command…" aria-label="Type a note or command" />
+        <button type="submit">Send</button>
+      </form>
+
+      <div id="queueBox"></div>
+
+      <h2 class="section-title">This session <span id="sessionCount" class="muted"></span></h2>
+      <ul id="sessionList" class="note-list"><li class="muted empty">Notes you save will appear here.</li></ul>
+
+      <details class="help">
+        <summary>What can I say?</summary>
+        <ul>
+          <li><b>Start:</b> "Class 8B, maths"</li>
+          <li><b>Note:</b> "Ravi struggled with adding fractions, forgot common denominator, needs extra practice"</li>
+          <li><b>Mixed language:</b> "Arjun ko integers mein dikkat hai, minus sign baar baar galat karta hai"</li>
+          <li><b>Two students:</b> "Priya and Aman both mixed up area and perimeter"</li>
+          <li><b>Confirm or fix:</b> "save", "change topic to decimals", "change severity to serious", "delete that", "undo"</li>
+          <li><b>Ask:</b> "What problems does Ravi have?" · "Who struggled with fractions this week?" · "Most common mistakes"</li>
+          <li><b>Finish:</b> "done"</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- REVIEW -->
+    <section id="view-review" class="view" hidden>
+      <div class="ask-row">
+        <button id="askMic" class="mic small idle" aria-label="Ask by voice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+        <form id="askForm" class="type-form grow" autocomplete="off">
+          <input id="askInput" type="text" placeholder='Ask: "What problems does Ravi have?"' aria-label="Ask a question" />
+          <button type="submit">Ask</button>
+        </form>
+      </div>
+      <div id="answer" class="answer"><p class="muted">Ask about a student or a topic, by voice or typing. Answers are read aloud and shown here.</p></div>
+
+      <h2 class="section-title">Most common mistakes in class</h2>
+      <div class="filters" role="group" aria-label="Time range">
+        <button class="pill active" data-days="7">This week</button>
+        <button class="pill" data-days="30">This month</button>
+        <button class="pill" data-days="0">All time</button>
+      </div>
+      <div id="common"></div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section id="view-students" class="view" hidden>
+      <div class="row-actions">
+        <input id="studentSearch" type="search" placeholder="Find a student" aria-label="Find a student" />
+      </div>
+      <div class="row-actions">
+        <button id="exportXlsx" class="btn">⬇ Excel (all sheets)</button>
+        <button id="exportCsv" class="btn ghost">⬇ CSV</button>
+      </div>
+      <ul id="studentList" class="student-list"></ul>
+      <div id="sheet" hidden></div>
+    </section>
+
+    <!-- SETTINGS / ROSTER -->
+    <section id="view-settings" class="view" hidden>
+      <button id="backFromSettings" class="link">← Back</button>
+      <h2 class="section-title">Class roster</h2>
+      <p class="muted small">One-time setup. Add nicknames and other spellings so names are recognised when you speak (for example "Ravi / Rabi").</p>
+      <form id="addStudentForm" class="grid-form" autocomplete="off">
+        <input name="name" placeholder="Full name" required aria-label="Full name" />
+        <input name="roll" placeholder="Roll no." inputmode="numeric" aria-label="Roll number" />
+        <input name="section" placeholder="Section (8B)" aria-label="Section" />
+        <input name="nicknames" placeholder="Nicknames / spellings (use /)" aria-label="Nicknames" />
+        <button class="btn" type="submit">Add student</button>
+      </form>
+      <details class="bulk">
+        <summary>Paste or upload a roster</summary>
+        <p class="muted small">One student per line: <code>Name, Roll, Section, nickname1/nickname2</code></p>
+        <textarea id="bulkText" rows="5" placeholder="Ravi Kumar, 14, 8B, Ravi/Rabi&#10;Priya Sharma, 21, 8B, Priyu"></textarea>
+        <div class="row-actions">
+          <button id="bulkImport" class="btn">Import lines</button>
+          <label class="btn ghost file-btn">Upload CSV<input id="bulkFile" type="file" accept=".csv,.txt" hidden /></label>
+        </div>
+      </details>
+      <div id="rosterTable"></div>
+
+      <h2 class="section-title">Voice</h2>
+      <label class="field">Speech language
+        <select id="langSelect">
+          <option value="en-IN">English + Hinglish (India)</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+          <option value="bn-IN">বাংলা (Bengali)</option>
+          <option value="mr-IN">मराठी (Marathi)</option>
+          <option value="ta-IN">தமிழ் (Tamil)</option>
+          <option value="te-IN">తెలుగు (Telugu)</option>
+          <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+          <option value="ml-IN">മലയാളം (Malayalam)</option>
+          <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+          <option value="pa-IN">ਪੰਜਾਬੀ (Punjabi)</option>
+          <option value="or-IN">ଓଡ଼ିଆ (Odia)</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="ttsToggle" /> Speak replies aloud</label>
+      <label class="check"><input type="checkbox" id="audioToggle" /> Keep the audio of each note (for replay)</label>
+
+      <h2 class="section-title">Privacy</h2>
+      <p class="small">Everything ClassLog saves (roster, notes and audio) stays in this browser on this device. There is no ClassLog server or account. Live transcription uses your browser's built-in speech service (in Chrome, that service is run by Google).</p>
+      <div class="row-actions">
+        <button id="loadSample" class="btn ghost">Reset to sample class</button>
+        <button id="wipeAll" class="btn danger">Delete all data</button>
+      </div>
+      <p class="muted small" id="versionLine">ClassLog prototype · v1.0</p>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Screens">
+    <button data-view="record" class="active"><span aria-hidden="true">🎙</span>Record</button>
+    <button data-view="review"><span aria-hidden="true">🔎</span>Review</button>
+    <button data-view="students"><span aria-hidden="true">📋</span>Student Sheets</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="vendor/xlsx.full.min.js" defer></script>
+  <script src="js/nlu.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
